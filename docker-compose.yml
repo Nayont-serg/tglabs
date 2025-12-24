@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_tglab
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tglab_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  bot:
+    build: .
+    environment:
+      TG_API_TGLABS: ${TG_API_TGLABS}
+      LLM_API_KEY: ${LLM_API_KEY}
+      ASYNC_POSTGRES_DSN: "postgresql+asyncpg://postgres:postgres@postgres:5432/tglab_db"
+    depends_on:
+      - postgres
+
+
+volumes:
+  postgres_data:
